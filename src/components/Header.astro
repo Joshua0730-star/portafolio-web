@@ -25,7 +25,7 @@ const links = [
   <div class="container mx-auto px-4 py-4 max-w-6xl">
     <div class="flex items-center justify-between gap-4">
       <a href={localePath("/", locale)} class="text-xl font-bold text-primary"
-        >{"<JayDev />"}</a
+        >{"<Josmar />"}</a
       >
 
       <nav
@@ -95,6 +95,7 @@ const links = [
         id="mobile-menu-button"
         class="md:hidden p-2 cursor-pointer"
         aria-label="Open menu"
+        aria-expanded="false"
       >
         <svg
           id="menu-icon"
@@ -176,6 +177,9 @@ const links = [
     const sunIcon = document.getElementById("theme-icon-sun");
     const moonIcon = document.getElementById("theme-icon-moon");
 
+    if (mobileMenuButton?.dataset.bound === "true") return;
+    if (mobileMenuButton) mobileMenuButton.dataset.bound = "true";
+
     const updateThemeIcons = () => {
       const isDark = document.documentElement.classList.contains("dark");
       sunIcon?.classList.toggle("hidden", !isDark);
@@ -195,15 +199,19 @@ const links = [
 
     if (mobileMenuButton && mobileMenu && menuIcon && closeIcon) {
       mobileMenuButton.addEventListener("click", () => {
-        mobileMenu.classList.toggle("hidden");
+        const isOpen = mobileMenu.classList.toggle("hidden") === false;
         menuIcon.classList.toggle("hidden");
         closeIcon.classList.toggle("hidden");
+        mobileMenuButton.setAttribute("aria-expanded", String(isOpen));
+        mobileMenuButton.setAttribute("aria-label", isOpen ? "Close menu" : "Open menu");
       });
       mobileMenu.querySelectorAll("a").forEach((link) => {
         link.addEventListener("click", () => {
           mobileMenu.classList.add("hidden");
           menuIcon.classList.remove("hidden");
           closeIcon.classList.add("hidden");
+          mobileMenuButton.setAttribute("aria-expanded", "false");
+          mobileMenuButton.setAttribute("aria-label", "Open menu");
         });
       });
     }

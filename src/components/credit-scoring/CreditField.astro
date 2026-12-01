@@ -1,0 +1,41 @@
+---
+interface Option {
+  value: string;
+  label: string;
+}
+
+interface Props {
+  label: string;
+  name: string;
+  type?: "number" | "select";
+  value?: string | number;
+  min?: number;
+  max?: number;
+  options?: Option[];
+}
+
+const {
+  label,
+  name,
+  type = "select",
+  value,
+  min,
+  max,
+  options = [],
+} = Astro.props;
+---
+
+<label>
+  {label}
+  {
+    type === "select" ? (
+      <select name={name} required>
+        {options.map((option) => (
+          <option value={option.value}>{option.label}</option>
+        ))}
+      </select>
+    ) : (
+      <input name={name} type="number" min={min} max={max} value={value} required />
+    )
+  }
+</label>

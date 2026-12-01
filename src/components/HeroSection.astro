@@ -5,122 +5,59 @@ import githubIcon from "../assets/icon-github.svg";
 import linkedinIcon from "../assets/icon-link.svg";
 import Actions from "./Actions.astro";
 import { useTranslations } from "../i18n/ui";
-import { DEFAULT_LOCALE } from "../i18n/config";
+import { DEFAULT_LOCALE, localePath } from "../i18n/config";
 import type { Locale } from "../i18n/config";
 
 const locale = (Astro.currentLocale ?? DEFAULT_LOCALE) as Locale;
 const t = useTranslations(locale);
 ---
 
-<section id="hero" class="pt-20 pb-16 px-4">
-  <div class="container mx-auto max-w-4xl">
-    <div class="text-center space-y-8">
-      <!-- Profile Image -->
-      <div
-        class="mx-auto w-32 h-32 rounded-full bg-muted flex items-center justify-center overflow-hidden"
-      >
-        <Image
-          src={profileImg}
-          alt={t("hero.profileAlt")}
-          class="w-full h-full object-cover"
-          width="128"
-          height="128"
-        />
-      </div>
-
-      <!-- Main Heading -->
-      <div class="space-y-4 flex flex-col justify-center">
-        <h1
-          class="text-4xl md:text-6xl font-bold text-balance max-w-xl mx-auto text-center"
-        >
-          <span class="text-primary">{t("hero.kickerRole")}</span>
-          {t("hero.role")}
+<section id="hero" class="relative overflow-hidden px-4 pb-20 pt-16 md:pb-28 md:pt-24">
+  <div class="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[28rem] bg-[radial-gradient(circle_at_18%_22%,color-mix(in_oklch,var(--primary)_14%,transparent),transparent_34%),radial-gradient(circle_at_82%_8%,color-mix(in_oklch,var(--accent)_10%,transparent),transparent_28%)]" aria-hidden="true"></div>
+  <div class="container mx-auto max-w-6xl">
+    <div class="grid items-center gap-12 lg:grid-cols-[1fr_auto] lg:gap-20">
+      <div class="max-w-3xl">
+        <div class="mb-8 flex items-center gap-4 text-xs font-medium uppercase tracking-[0.22em] text-muted-foreground">
+          <span class="h-px w-10 bg-primary"></span>
+          <span>{t("hero.eyebrow")}</span>
+        </div>
+        <h1 class="max-w-4xl text-balance text-5xl font-semibold leading-[0.98] tracking-[-0.05em] text-foreground md:text-7xl">
+          {t("hero.kickerRole")}
+          <span class="block text-primary">{t("hero.role")}</span>
         </h1>
-        <p
-          class="text-xl md:text-2xl text-muted-foreground text-balance max-w-2xl mx-auto"
-        >
-          {t("hero.subtitle")}
-        </p>
+        <p class="mt-7 max-w-2xl text-pretty text-lg leading-8 text-muted-foreground md:text-xl">{t("hero.subtitle")}</p>
+        <div class="mt-8 flex flex-wrap gap-2 text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">
+          {[t("hero.focus.ml"), t("hero.focus.deepLearning"), t("hero.focus.fullStack")].map((focus) => (
+            <span class="rounded-full border border-border bg-card/70 px-3 py-2">{focus}</span>
+          ))}
+        </div>
+        <div class="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center">
+          <a href={localePath("/projects", locale)} class="inline-flex h-12 items-center justify-center rounded-md bg-primary px-6 text-sm font-medium text-primary-foreground shadow-[0_0_28px_hsl(var(--primary)/0.18)] transition hover:-translate-y-0.5 hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
+            {t("hero.projects")} <span class="ml-2" aria-hidden="true">→</span>
+          </a>
+          <a href="mailto:josuemarchena0730@gmail.com" class="inline-flex h-12 items-center justify-center rounded-md border border-border bg-background/70 px-6 text-sm font-medium text-foreground transition hover:border-primary/50 hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">{t("hero.contact")}</a>
+          <Actions />
+        </div>
       </div>
-
-      <!-- Tech Stack -->
-      <div
-        class="flex flex-wrap justify-center gap-3 text-sm max-w-sm mx-auto md:max-w-max"
-      >
-        {
-          [
-            "Astro",
-            "Figma",
-            "TypeScript",
-            "Node.js",
-            "SQL",
-            "Tailwind CSS",
-          ].map((tech) => (
-            <span class="px-3 py-1 bg-card text-card-foreground rounded-full border border-border">
-              {tech}
-            </span>
-          ))
-        }
+      <div class="relative mx-auto w-full max-w-[18rem] lg:mx-0">
+        <div class="absolute -inset-4 rounded-[2rem] border border-primary/20 bg-primary/5 blur-xl" aria-hidden="true"></div>
+        <div class="relative rounded-[1.5rem] border border-border bg-card/80 p-3 shadow-2xl backdrop-blur">
+          <Image src={profileImg} alt={t("hero.profileAlt")} class="aspect-square w-full rounded-[1rem] object-cover grayscale-[20%]" width="320" height="320" />
+          <div class="flex items-center justify-between gap-3 px-2 pb-1 pt-4 text-xs">
+            <span class="font-mono uppercase tracking-[0.18em] text-muted-foreground">{t("hero.cardLabel")}</span>
+            <span class="flex items-center gap-2 text-primary"><span class="h-2 w-2 rounded-full bg-primary shadow-[0_0_10px_var(--primary)]"></span>{t("hero.cardStatus")}</span>
+          </div>
+        </div>
       </div>
-
-      <!-- CTA Buttons -->
-      <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
-        <a
-          href="mailto:josuemarchena0730@gmail.com"
-          class="bg-primary hover:bg-primary/90 text-primary-foreground inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 h-11 px-8"
-        >
-          {/* SVG icon for Mail */}
-          <svg
-            class="mr-2 h-4 w-4"
-            xmlns="http://www.w3.org/2000/svg"
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            ><rect width="20" height="16" x="2" y="4" rx="2"></rect><path
-              d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg
-          >
-          {t("hero.contact")}
-        </a>
-        <Actions />
-      </div>
-      <!-- Social Links -->
-      <div class="flex justify-center gap-1">
-        <a
-          href="https://github.com/Joshua0730-star"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="p-2 text-foreground inline-flex rounded-sm hover:text-primary hover:scale-110 hover:bg-card hover:ring hover:ring-border/40 transition-all transition-discrete"
-          aria-label="GitHub"
-        >
-          <Image
-            src={githubIcon}
-            alt="GitHub"
-            class="h-6 w-6"
-            width="24"
-            height="24"
-          />
-        </a>
-        <a
-          href="https://www.linkedin.com/in/josue-marchena-54a165303/?originalSubdomain=co"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="p-2 text-foreground inline-flex rounded-sm hover:text-primary hover:scale-110 hover:bg-card hover:ring hover:ring-border/40 transition-all transition-discrete"
-          aria-label="LinkedIn"
-        >
-          <Image
-            src={linkedinIcon}
-            alt="LinkedIn"
-            class="h-6 w-6"
-            width="24"
-            height="24"
-          />
-        </a>
-      </div>
+    </div>
+    <div class="mt-16 grid gap-3 border-t border-border pt-6 text-sm text-muted-foreground sm:grid-cols-3">
+      <div><span class="mb-1 block font-mono text-xs uppercase tracking-[0.16em] text-primary">01</span>{t("hero.proof.project")}</div>
+      <div><span class="mb-1 block font-mono text-xs uppercase tracking-[0.16em] text-primary">02</span>{t("hero.proof.systems")}</div>
+      <div><span class="mb-1 block font-mono text-xs uppercase tracking-[0.16em] text-primary">03</span>{t("hero.proof.learning")}</div>
+    </div>
+    <div class="mt-8 flex gap-1">
+      <a href="https://github.com/Joshua0730-star" target="_blank" rel="noopener noreferrer" class="inline-flex rounded-sm p-2 text-foreground transition hover:scale-110 hover:bg-card hover:text-primary hover:ring hover:ring-border/40" aria-label="GitHub"><Image src={githubIcon} alt="" class="h-6 w-6" width="24" height="24" /></a>
+      <a href="https://www.linkedin.com/in/josue-marchena-54a165303/?originalSubdomain=co" target="_blank" rel="noopener noreferrer" class="inline-flex rounded-sm p-2 text-foreground transition hover:scale-110 hover:bg-card hover:text-primary hover:ring hover:ring-border/40" aria-label="LinkedIn"><Image src={linkedinIcon} alt="" class="h-6 w-6" width="24" height="24" /></a>
     </div>
   </div>
 </section>

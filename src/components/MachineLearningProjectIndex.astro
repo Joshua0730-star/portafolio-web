@@ -1,0 +1,44 @@
+---
+import ProjectCard from "./projects/ProjectCard.astro";
+import Layout from "../layouts/Layout.astro";
+import Header from "./Header.astro";
+import { getMachineLearningProjects } from "../lib/projects";
+import { useTranslations } from "../i18n/ui";
+import { localePath } from "../i18n/config";
+import { DEFAULT_LOCALE } from "../i18n/config";
+import type { Locale } from "../i18n/config";
+
+const locale = (Astro.currentLocale ?? DEFAULT_LOCALE) as Locale;
+const t = useTranslations(locale);
+const projects = await getMachineLearningProjects(locale, 20);
+---
+
+<Layout title={t("projects.mlTitle")} description={t("projects.mlSubtitle")} type="website">
+  <Header />
+  <main id="main" tabindex="-1">
+    <section class="relative border-b border-border bg-gradient-to-b from-primary/5 to-background">
+      <div aria-hidden="true" class="pointer-events-none absolute inset-0 [background-image:linear-gradient(to_right,rgba(127,127,127,0.08)_1px,transparent_1px),linear-gradient(to_bottom,rgba(127,127,127,0.08)_1px,transparent_1px)] [background-size:32px_32px]"></div>
+      <div class="container relative mx-auto max-w-6xl px-4 pb-14 pt-28 md:pt-32">
+        <p class="mb-3 font-mono text-sm text-primary">{t("projects.mlKicker")}</p>
+        <h1 class="mb-4 max-w-4xl text-3xl font-bold tracking-tight md:text-5xl">{t("projects.mlTitle")}</h1>
+        <p class="max-w-3xl text-lg leading-8 text-muted-foreground">{t("projects.mlSubtitle")}</p>
+        <div class="mt-6 flex flex-wrap gap-2 font-mono text-xs text-primary">
+          {['PyTorch', 'MLflow', 'DVC', 'DagsHub', 'Docker', 'FastAPI'].map((tool) => <span class="rounded-full border border-primary/25 bg-primary/10 px-3 py-1.5">{tool}</span>)}
+        </div>
+      </div>
+    </section>
+
+    <section class="container mx-auto max-w-6xl px-4 py-12">
+      <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <a href={localePath("/credit-scoring", locale)} class="group relative flex min-h-[26rem] flex-col overflow-hidden rounded-xl border border-primary/30 bg-card p-5 transition-all duration-300 hover:-translate-y-1 hover:border-primary/60 hover:shadow-xl">
+          <span class="mb-5 font-mono text-[10px] uppercase tracking-wider text-primary">{t("projects.mlCreditType")}</span>
+          <div class="mb-7 overflow-hidden rounded-lg border border-primary/20 bg-primary/5"><img src="/projects/credit-scoring-preview.svg" alt="Credit Scoring Deep Learning case study preview" class="aspect-video w-full object-cover" loading="lazy" /></div>
+          <h2 class="text-lg font-semibold text-card-foreground group-hover:text-primary">{t("projects.mlCreditTitle")}</h2>
+          <p class="mt-3 flex-1 text-sm leading-6 text-muted-foreground">{t("projects.mlCreditSubtitle")}</p>
+          <span class="mt-5 text-sm font-medium text-primary">{t("common.viewDetail")} →</span>
+        </a>
+        {projects.map((project) => <ProjectCard project={project} />)}
+      </div>
+    </section>
+  </main>
+</Layout>

@@ -1,0 +1,45 @@
+---
+const levels = [
+  { value: 1, title: "No calificado", description: "Sin experiencia laboral especializada." },
+  { value: 2, title: "Aprendiz", description: "En proceso de formación práctica." },
+  { value: 3, title: "Calificado", description: "Cuenta con habilidades profesionales." },
+  { value: 4, title: "Experto", description: "Alta experiencia o especialización." },
+];
+---
+
+<div class="cs-job-field">
+  <div class="cs-job-heading">
+    <label for="job-level">Nivel laboral</label>
+    <output id="job-level-value" for="job-level">Aprendiz</output>
+  </div>
+  <div class="cs-job-control">
+    <input id="job-level" name="Job" type="range" min="1" max="4" step="1" value="2" list="job-levels" aria-describedby="job-level-description" />
+    <datalist id="job-levels">
+      {levels.map((level) => <option value={level.value} label={String(level.value)} />)}
+    </datalist>
+    <div class="cs-range-labels" aria-hidden="true">
+      {levels.map((level) => <span>{level.value}</span>)}
+    </div>
+  </div>
+  <p id="job-level-description" class="cs-field-help">En proceso de formación práctica.</p>
+</div>
+
+<script>
+  const input = document.querySelector<HTMLInputElement>("#job-level");
+  const value = document.querySelector<HTMLOutputElement>("#job-level-value");
+  const description = document.querySelector<HTMLElement>("#job-level-description");
+
+  const levels = [
+    { title: "No calificado", description: "Sin experiencia laboral especializada." },
+    { title: "Aprendiz", description: "En proceso de formación práctica." },
+    { title: "Calificado", description: "Cuenta con habilidades profesionales." },
+    { title: "Experto", description: "Alta experiencia o especialización." },
+  ];
+
+  input?.addEventListener("input", () => {
+    const level = levels[Number(input.value) - 1];
+    if (!level) return;
+    if (value) value.textContent = level.title;
+    if (description) description.textContent = level.description;
+  });
+</script>

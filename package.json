@@ -25,6 +25,7 @@
   },
   "devDependencies": {
     "@fontsource-variable/inter": "^5.2.6",
-    "@tailwindcss/typography": "^0.5.16"
+    "@tailwindcss/typography": "^0.5.16",
+    "tsx": "^4.23.15"
   }
 }

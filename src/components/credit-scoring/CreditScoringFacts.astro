@@ -1,0 +1,16 @@
+---
+import FactCard from "./FactCard.astro";
+
+const facts = [
+  { eyebrow: "MODEL", title: "Multilayer Perceptron", description: "Red neuronal de capas densas para datos tabulares." },
+  { eyebrow: "INPUT", title: "9 applicant features", description: "Variables estructuradas para una prueba educativa." },
+  { eyebrow: "OUTPUT", title: "Good / Bad risk", description: "Una estimación probabilística, no una decisión." },
+  { eyebrow: "DELIVERY", title: "FastAPI + Astro", description: "Modelo desacoplado de la experiencia web." },
+];
+---
+
+<section class="cs-facts" aria-label="Resumen del proyecto">
+  <div class="cs-container cs-facts-grid">
+    {facts.map((fact) => <FactCard {...fact} />)}
+  </div>
+</section>

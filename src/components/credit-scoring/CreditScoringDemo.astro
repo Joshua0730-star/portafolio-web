@@ -1,0 +1,138 @@
+---
+import CreditField from "./CreditField.astro";
+import CreditJobField from "./CreditJobField.astro";
+
+const fields = [
+  { label: "Edad", name: "Age", type: "number" as const, value: 35, min: 1, max: 120 },
+  { label: "Sexo", name: "Sex", options: [{ value: "male", label: "Male" }, { value: "female", label: "Female" }] },
+  { label: "Vivienda", name: "Housing", options: [{ value: "free", label: "Free" }, { value: "own", label: "Own" }, { value: "rent", label: "Rent" }] },
+  { label: "Cuenta de ahorros", name: "Saving accounts", options: [{ value: "NA", label: "NA" }, { value: "little", label: "Little" }, { value: "moderate", label: "Moderate" }, { value: "quite rich", label: "Quite rich" }, { value: "rich", label: "Rich" }] },
+  { label: "Cuenta corriente", name: "Checking account", options: [{ value: "NA", label: "NA" }, { value: "little", label: "Little" }, { value: "moderate", label: "Moderate" }, { value: "rich", label: "Rich" }] },
+  { label: "Monto del crédito", name: "Credit amount", type: "number" as const, value: 9055, min: 1 },
+  { label: "Duración / meses", name: "Duration", type: "number" as const, value: 36, min: 1, max: 120 },
+  { label: "Propósito", name: "Purpose", options: [{ value: "education", label: "Education" }, { value: "car", label: "Car" }, { value: "business", label: "Business" }, { value: "repairs", label: "Repairs" }, { value: "radio/TV", label: "Radio / TV" }, { value: "furniture/equipment", label: "Furniture / equipment" }, { value: "domestic appliances", label: "Domestic appliances" }, { value: "vacation/others", label: "Vacation / others" }] },
+];
+---
+
+<section id="try-it" class="cs-section cs-demo-section">
+  <div class="cs-container">
+    <div class="cs-section-heading">
+      <p class="cs-eyebrow">01 / LIVE INFERENCE DEMO</p>
+      <h2>Prueba el modelo con datos de ejemplo.</h2>
+      <p>Usa un perfil ficticio para observar cómo el servicio genera una predicción a partir de esas características.</p>
+    </div>
+
+    <div class="cs-demo-grid">
+      <form id="credit-form" class="cs-form" novalidate>
+        <div class="cs-form-top"><span>APPLICANT FEATURES</span><button type="button" id="sample-input" class="cs-text-button">Cargar ejemplo</button></div>
+        <div class="cs-fields">
+          {fields.slice(0, 1).map((field) => <CreditField {...field} />)}
+          <CreditJobField />
+          {fields.slice(1).map((field) => <CreditField {...field} />)}
+        </div>
+        <button class="cs-button cs-button-primary cs-submit" type="submit"><span>Run prediction</span><span aria-hidden="true">→</span></button>
+      </form>
+
+      <div class="cs-result" aria-live="polite">
+        <div class="cs-result-header"><span>PREDICTION RESULT</span><span id="credit-status" class="cs-status"><i></i> READY</span></div>
+        <div id="credit-empty" class="cs-result-empty"><span class="cs-result-mark">◎</span><h3>La predicción aparecerá aquí.</h3><p>Completa el formulario o carga el ejemplo para iniciar una evaluación.</p></div>
+        <div id="credit-output" class="cs-result-output" hidden>
+          <p class="cs-output-label">ESTIMATED CLASS</p>
+          <h3 id="credit-prediction">GOOD</h3>
+          <div class="cs-score-row"><strong id="credit-probability">78%</strong><span>probability score</span></div>
+          <div class="cs-progress"><span id="credit-progress"></span></div>
+          <p id="credit-explanation">Resultado educativo generado por el servicio de inferencia.</p>
+        </div>
+        <div id="credit-error" class="cs-error" hidden role="alert"></div>
+        <p class="cs-disclaimer">Educational estimate only. A model probability is not a guarantee or a financial recommendation.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+import { predictCreditRisk } from "../../lib/api/credit-scoring";
+
+  const form = document.querySelector<HTMLFormElement>("#credit-form");
+  const sampleButton = document.querySelector<HTMLButtonElement>("#sample-input");
+  const status = document.querySelector<HTMLElement>("#credit-status");
+  const empty = document.querySelector<HTMLElement>("#credit-empty");
+  const output = document.querySelector<HTMLElement>("#credit-output");
+  const error = document.querySelector<HTMLElement>("#credit-error");
+  const prediction = document.querySelector<HTMLElement>("#credit-prediction");
+  const probability = document.querySelector<HTMLElement>("#credit-probability");
+  const progress = document.querySelector<HTMLElement>("#credit-progress");
+  const explanation = document.querySelector<HTMLElement>("#credit-explanation");
+  const resultPanel = document.querySelector<HTMLElement>(".cs-result");
+
+  const loadSample = () => {
+    if (!form) return;
+    (form.elements.namedItem("Age") as HTMLInputElement).value = "35";
+    (form.elements.namedItem("Job") as HTMLInputElement).value = "2";
+    document.querySelector<HTMLInputElement>("#job-level")?.dispatchEvent(new Event("input", { bubbles: true }));
+    (form.elements.namedItem("Credit amount") as HTMLInputElement).value = "9055";
+    (form.elements.namedItem("Duration") as HTMLInputElement).value = "36";
+  };
+
+  sampleButton?.addEventListener("click", loadSample);
+
+  form?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!form || !status || !empty || !output || !error) return;
+
+    // 1. Parseamos la informacion a un form data
+    const data = new FormData(form);
+
+    // 2. Formateando la entrada para cumplir con el esquema de la API
+    const input = {
+      Age: Number(data.get("Age")),
+      Sex: data.get("Sex") as "male" | "female",
+      // La UI usa 1..4; el modelo actual recibe 0..3.
+      Job: Number(data.get("Job")) - 1,
+      Housing: data.get("Housing") as "own" | "rent" | "free",
+      "Saving accounts": data.get("Saving accounts") as "NA" | "little" | "moderate" | "quite rich" | "rich",
+      "Checking account": data.get("Checking account") as "NA" | "little" | "moderate" | "rich",
+      "Credit amount": Number(data.get("Credit amount")),
+      Duration: Number(data.get("Duration")),
+      Purpose: String(data.get("Purpose")),
+    };
+
+    // 3. Cambiamos estados UI (escondemos datos ficticios)
+    status.innerHTML = "<i></i> CALCULATING";
+    status.classList.add("is-loading");
+    error.hidden = true;
+    empty.hidden = true;
+    output.hidden = true;
+
+    // 4. Hacemos la peticion al endpoint
+    try {
+      const result = await predictCreditRisk(input); // <-- Usamos el cliente definido
+      const score = Math.round(result.probability * 100);
+      const resultKind = result.prediction === "good" ? "is-good" : "is-bad";
+
+      resultPanel?.classList.remove("is-good", "is-bad");
+      resultPanel?.classList.add(resultKind);
+      prediction?.classList.remove("is-good", "is-bad");
+      prediction?.classList.add(resultKind);
+      progress?.classList.remove("is-good", "is-bad");
+      progress?.classList.add(resultKind);
+      status?.classList.remove("is-good", "is-bad");
+      status?.classList.add(resultKind);
+
+      if (prediction) prediction.textContent = result.prediction === "good" ? "GOOD / LOWER RISK" : "BAD / ELEVATED RISK";
+      if (probability) probability.textContent = `${score}%`;
+      if (progress) progress.style.width = `${score}%`;
+
+      if (explanation) explanation.textContent = result.prediction === "good" ? "El modelo estima un resultado favorable para este perfil de prueba." : "El modelo estima un riesgo elevado para este perfil de prueba. Puedes probar cambiando algunos campos como disminuir el monto o cambiar el propósito.";
+
+      output.hidden = false; // <-- revelamos la respuesta
+      status.innerHTML = "<i></i> COMPLETED";
+    } catch (exception) {
+      error.textContent = exception instanceof Error ? exception.message : "No fue posible procesar la solicitud.";
+      error.hidden = false;
+      status.innerHTML = "<i></i> ERROR";
+    } finally {
+      status.classList.remove("is-loading");
+    }
+  });
+</script>

@@ -1,6 +1,9 @@
 ---
 import ProjectCard from "./projects/ProjectCard.astro";
-import { getFeaturedProjects } from "../lib/projects";
+import {
+  getFeaturedProjects,
+  getMachineLearningProjects,
+} from "../lib/projects";
 import { useTranslations } from "../i18n/ui";
 import { localePath, DEFAULT_LOCALE } from "../i18n/config";
 import type { Locale } from "../i18n/config";
@@ -8,6 +11,7 @@ import type { Locale } from "../i18n/config";
 const locale = (Astro.currentLocale ?? DEFAULT_LOCALE) as Locale;
 const t = useTranslations(locale);
 const featured = await getFeaturedProjects(locale, 4);
+const machineLearning = await getMachineLearningProjects(locale, 3);
 ---
 
 <section id="projects" class="py-20 px-4 bg-muted/30">
@@ -35,5 +39,53 @@ const featured = await getFeaturedProjects(locale, 4);
         <span aria-hidden="true">→</span>
       </a>
     </div>
+
+    {
+      machineLearning.length > 0 && (
+        <section
+          class="mt-20 overflow-hidden rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/[0.08] via-background to-background p-6 sm:p-8 lg:p-10"
+          aria-labelledby="ai-projects-heading"
+        >
+          <header class="mx-auto max-w-3xl text-center">
+              <p class="mb-3 font-mono text-xs uppercase tracking-[0.22em] text-primary">
+                {t("home.aiKicker")}
+              </p>
+              <h2 id="ai-projects-heading" class="text-2xl font-bold tracking-tight sm:text-3xl">
+                {t("home.aiTitle")}
+              </h2>
+              <p class="mt-3 text-base leading-7 text-muted-foreground">
+                {t("home.aiSubtitle")}
+              </p>
+              <a href={localePath("/projects/machine-learning", locale)} class="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-primary transition-colors hover:text-primary/80">
+                {t("home.aiCta")}
+                <span aria-hidden="true">→</span>
+              </a>
+          </header>
+
+          <div class="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+              <a
+                href={localePath("/credit-scoring", locale)}
+                class="group relative flex min-h-[18rem] min-w-0 flex-col overflow-hidden rounded-xl border border-primary/30 bg-card p-5 transition-all duration-300 hover:-translate-y-1 hover:border-primary/60 hover:shadow-xl"
+              >
+                <span class="mb-5 flex items-center gap-2 font-mono text-[10px] uppercase tracking-wider text-primary">
+                  <span class="h-2 w-2 rounded-full bg-primary shadow-[0_0_10px_var(--primary)]"></span>
+                  {t("home.aiCreditType")}
+                </span>
+                <div class="mb-6 overflow-hidden rounded-lg border border-primary/20 bg-primary/5">
+                  <img src="/projects/credit-scoring-preview.svg" alt="Credit Scoring Deep Learning case study preview" class="aspect-video w-full object-cover" loading="lazy" />
+                </div>
+                <h3 class="text-lg font-semibold text-card-foreground group-hover:text-primary transition-colors">{t("home.aiCreditTitle")}</h3>
+                <p class="mt-3 flex-1 text-sm leading-6 text-muted-foreground">{t("home.aiCreditSubtitle")}</p>
+                <span class="mt-5 inline-flex items-center gap-1 text-sm font-medium text-primary">{t("common.viewDetail")} <span aria-hidden="true" class="transition-transform group-hover:translate-x-1">→</span></span>
+              </a>
+              {machineLearning.map((project, index) => (
+                <div class="min-w-0">
+                  <ProjectCard project={project} priority={index === 0} />
+                </div>
+              ))}
+          </div>
+        </section>
+      )
+    }
   </div>
 </section>
