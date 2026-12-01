@@ -1,0 +1,135 @@
+---
+import InfoCard from "./InfoCard.astro";
+import PipelineStep from "./PipelineStep.astro";
+import RoadmapCard from "./RoadmapCard.astro";
+import SectionIntro from "./SectionIntro.astro";
+
+const purposeCards = [
+  { index: "01", eyebrow: "TRANSFORM", title: "Transformar", description: "Convertir variables heterogéneas en entradas consistentes para el modelo." },
+  { index: "02", eyebrow: "ESTIMATE", title: "Estimar", description: "Explorar relaciones entre factores y producir una clasificación probabilística." },
+  { index: "03", eyebrow: "EXPOSE", title: "Exponer", description: "Hacer que el resultado sea consumible desde una interfaz web clara." },
+];
+
+const pipeline = [
+  { step: "01", title: "Form input", description: "El navegador recopila un perfil ficticio." },
+  { step: "02", title: "Validation", description: "La API valida tipos y límites." },
+  { step: "03", title: "Preprocessing", description: "Se aplica el mismo pipeline del entrenamiento." },
+  { step: "04", title: "Inference", description: "El MLP calcula una probabilidad." },
+  { step: "05", title: "Result", description: "La UI explica el resultado con prudencia." },
+];
+
+const engineeringCards = [
+  { eyebrow: "API CONTRACT", title: "Esquemas claros", description: "Entradas y respuestas tipadas para reducir ambigüedad." },
+  { eyebrow: "BOUNDARIES", title: "Validación", description: "Límites explícitos antes de llegar a la inferencia." },
+  { eyebrow: "RESILIENCE", title: "Rate limiting", description: "Peticiones controladas para una demo pública responsable." },
+  { eyebrow: "OBSERVABILITY", title: "Estados útiles", description: "Health checks, errores controlados y trazabilidad." },
+];
+
+const learnings = [
+  "El preprocesamiento y los pesos deben viajar como una unidad reproducible.",
+  "Una API estable necesita límites y errores diseñados, no improvisados.",
+  "La interfaz cambia la forma de pensar la arquitectura del servicio.",
+  "Comunicar incertidumbre es parte de la responsabilidad técnica.",
+];
+
+const challenges = [
+  { title: "Consistencia", description: "Mantener iguales las transformaciones de entrenamiento e inferencia." },
+  { title: "Frontera API", description: "Pasar de un notebook a un endpoint que pueda fallar de forma segura." },
+  { title: "Abuso", description: "Controlar entradas y frecuencia sin añadir fricción innecesaria." },
+];
+
+const roadmap = [
+  { phase: "NOW", title: "Demo pública", description: "Interacción web, límites básicos y documentación clara." },
+  { phase: "NEXT", title: "Evaluación", description: "Observabilidad, model card y evaluación reproducible.", tone: "green" as const },
+  { phase: "LATER", title: "Experimentación", description: "Historial autenticado y exploración de nuevos modelos.", tone: "amber" as const },
+];
+---
+
+<section class="cs-section cs-story">
+  <div class="cs-container">
+    <SectionIntro
+      id="what-it-solves"
+      eyebrow="02 / PURPOSE"
+      title="De experimento de ML a experiencia comprensible."
+      description="El proyecto conecta aprendizaje, ingeniería y comunicación responsable en una sola pieza."
+    />
+    <div class="cs-card-grid cs-three">
+      {purposeCards.map((card) => <InfoCard {...card} />)}
+    </div>
+
+    <SectionIntro
+      id="how-it-works"
+      className="cs-heading-spaced"
+      eyebrow="03 / PIPELINE"
+      title="Una frontera clara entre usuario, servicio y modelo."
+    />
+    <div class="cs-pipeline">
+      {pipeline.map((step) => <PipelineStep {...step} />)}
+    </div>
+
+    <SectionIntro
+      id="engineering"
+      className="cs-heading-spaced"
+      eyebrow="04 / ENGINEERING NOTES"
+      title="La calidad también vive alrededor del modelo."
+    />
+    <div class="cs-card-grid cs-four">
+      {engineeringCards.map((card) => <InfoCard {...card} />)}
+    </div>
+
+    <div id="learning" class="cs-learning cs-heading-spaced">
+      <SectionIntro eyebrow="05 / WHAT I LEARNED" title="Un modelo no es un producto hasta que puede explicarse." />
+      <ol>
+        {learnings.map((learning, index) => (
+          <li><b>{String(index + 1).padStart(2, "0")}</b><span>{learning}</span></li>
+        ))}
+      </ol>
+    </div>
+
+    <SectionIntro
+      id="challenges"
+      className="cs-heading-spaced"
+      eyebrow="06 / CHALLENGES"
+      title="Retos que convirtieron el experimento en sistema."
+    />
+    <div class="cs-challenges">
+      {challenges.map((challenge) => (
+        <div><h3>{challenge.title}</h3><p>{challenge.description}</p></div>
+      ))}
+    </div>
+
+    <div id="results" class="cs-result-band cs-heading-spaced">
+      <SectionIntro
+        eyebrow="07 / RESULTS"
+        title="Un proyecto activo de aprendizaje."
+        description="La primera versión ya conecta inferencia, API y experiencia web en un flujo demostrable."
+      />
+      <div class="cs-result-list">
+        <span>✓ Working inference API</span>
+        <span>✓ Interactive browser flow</span>
+        <span>✓ Versioned learning artifacts</span>
+        <span>✓ Documented limitations</span>
+      </div>
+    </div>
+
+    <div id="limitations" class="cs-limitations cs-heading-spaced">
+      <p class="cs-eyebrow">08 / LIMITATIONS</p>
+      <h2 class="mb-3">La precisión empieza por decir qué no es esto.</h2>
+      <ul>
+        <li>No es una herramienta de aprobación crediticia real.</li>
+        <li>El dataset educativo no representa todos los perfiles del mundo.</li>
+        <li>Una probabilidad no equivale a certeza causal.</li>
+      </ul>
+    </div>
+
+    <SectionIntro
+      id="next-steps"
+      className="cs-heading-spaced"
+      eyebrow="09 / NEXT STEPS"
+      title="De una demo controlada a una plataforma de aprendizaje."
+    />
+    <div class="cs-roadmap">
+      {roadmap.map((item) => <RoadmapCard {...item} />)}
+    </div>
+  </div>
+</section>

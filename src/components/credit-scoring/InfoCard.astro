@@ -1,0 +1,16 @@
+---
+interface Props {
+  eyebrow: string;
+  title: string;
+  description: string;
+  index?: string;
+}
+
+const { eyebrow, title, description, index } = Astro.props;
+---
+
+<article class="cs-card">
+  <span>{index ?? eyebrow}</span>
+  <h3>{title}</h3>
+  <p>{description}</p>
+</article>
