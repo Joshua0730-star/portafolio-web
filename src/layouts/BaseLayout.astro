@@ -93,25 +93,6 @@ const personJsonLd = {
     }
     <link rel="alternate" hreflang="x-default" href={xDefaultHref} />
 
-    {
-      /*
-      Theme persistence — single source of truth.
-
-      Two listeners cover every entry point:
-
-      1. The IIFE runs synchronously on every initial document parse (incl. the
-         first page load and any full reload). It applies the stored / system
-         theme BEFORE the body paints to avoid a light-mode flash.
-
-      2. `astro:before-swap` runs during client-side view transitions. The
-         <ClientRouter /> replaces the <html> element on navigation, which
-         strips our `.dark` class from the incoming document; we re-apply it on
-         `event.newDocument` so the swap arrives already themed.
-
-      The inline `<script>` (no `type="module"`) blocks rendering until it
-      finishes — that's exactly what we want for anti-flash.
-    */
-    }
     <script is:inline>
       (function () {
         const STORAGE_KEY = "theme";

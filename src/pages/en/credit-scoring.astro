@@ -1,0 +1,28 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Header from "../../components/Header.astro";
+import CreditScoringHero from "../../components/credit-scoring/CreditScoringHero.astro";
+import CreditScoringFacts from "../../components/credit-scoring/CreditScoringFacts.astro";
+import CreditScoringDemo from "../../components/credit-scoring/CreditScoringDemo.astro";
+import CreditScoringStory from "../../components/credit-scoring/CreditScoringStory.astro";
+import "../../styles/credit-scoring.css";
+---
+
+<Layout
+  title="Credit Scoring — ML Case Study"
+  description="Educational Machine Learning case study with an interactive Credit Scoring demo."
+  type="website"
+  lang="en"
+>
+  <Header />
+  <main id="main" class="credit-page" tabindex="-1">
+    <CreditScoringHero />
+    <CreditScoringFacts />
+    <nav class="cs-anchor-nav" aria-label="Case study navigation">
+      <div class="cs-container"><a href="#overview">Overview</a><a href="#try-it">Try it</a><a href="#how-it-works">How it works</a><a href="#engineering">Engineering</a><a href="#learning">Learning</a><a href="#challenges">Challenges</a><a href="#results">Results</a><a href="#limitations">Limits</a><a href="#next-steps">Next steps</a></div>
+    </nav>
+    <CreditScoringDemo />
+    <CreditScoringStory />
+  </main>
+</Layout>
+

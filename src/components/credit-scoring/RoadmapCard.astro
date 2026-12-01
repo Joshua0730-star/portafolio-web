@@ -1,0 +1,16 @@
+---
+interface Props {
+  phase: string;
+  title: string;
+  description: string;
+  tone?: "default" | "green" | "amber";
+}
+
+const { phase, title, description, tone = "default" } = Astro.props;
+---
+
+<article class:list={[tone !== "default" && `cs-roadmap-${tone}`]}>
+  <span>{phase}</span>
+  <h3>{title}</h3>
+  <p>{description}</p>
+</article>

@@ -1,0 +1,17 @@
+---
+interface Props {
+  eyebrow: string;
+  title: string;
+  description?: string;
+  id?: string;
+  className?: string;
+}
+
+const { eyebrow, title, description, id, className = "" } = Astro.props;
+---
+
+<div id={id} class:list={["cs-section-heading", className]}>
+  <p class="cs-eyebrow">{eyebrow}</p>
+  <h2>{title}</h2>
+  {description && <p>{description}</p>}
+</div>

@@ -4,9 +4,10 @@ const projects = defineCollection({
   type: "content",
   schema: z.object({
     lang: z.enum(["es", "en"]).default("es"),
+    translationStatus: z.enum(["draft", "ready", "translated"]).default("draft"),
     title: z.string(),
     summary: z.string().max(220),
-    category: z.enum(["featured", "other"]),
+    category: z.enum(["featured", "other", "machine-learning"]),
     featured: z.boolean().default(false),
     featuredOrder: z.number().optional(),
     status: z.enum(["production", "beta", "private", "self-hosted", "wip"]),

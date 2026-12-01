@@ -1,7 +1,7 @@
 ---
 title: "Face Detection JS"
 summary: "Sistema de detección de rostros en imágenes y video usando librerías y modelos modernos de IA en el navegador. Exploración práctica de visión por computador del lado del cliente."
-category: "other"
+category: "machine-learning"
 featured: false
 status: "self-hosted"
 technologies:

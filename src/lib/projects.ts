@@ -70,6 +70,33 @@ export async function getFeaturedProjects(
     .slice(0, limit);
 }
 
+/**
+ * Keeps the Machine Learning collection explicit in frontmatter.
+ * This prevents unrelated projects from appearing because they mention AI.
+ */
+export function isMachineLearningProject(project: Project): boolean {
+  return project.data.category === "machine-learning";
+}
+
+export async function getMachineLearningProjects(
+  locale: Locale = DEFAULT_LOCALE,
+  limit = 3,
+): Promise<Project[]> {
+  const all = await getLocalizedProjects(locale);
+
+  return all
+    .filter(isMachineLearningProject)
+    .sort((a, b) => {
+      if (a.data.featured && !b.data.featured) return -1;
+      if (!a.data.featured && b.data.featured) return 1;
+      return (
+        new Date(b.data.publishedDate).getTime() -
+        new Date(a.data.publishedDate).getTime()
+      );
+    })
+    .slice(0, limit);
+}
+
 export async function getOtherProjects(
   locale: Locale = DEFAULT_LOCALE,
 ): Promise<Project[]> {

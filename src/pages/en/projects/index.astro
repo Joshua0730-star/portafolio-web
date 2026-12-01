@@ -2,6 +2,7 @@
 import Layout from "../../../layouts/Layout.astro";
 import Header from "../../../components/Header.astro";
 import ProjectCard from "../../../components/projects/ProjectCard.astro";
+import MachineLearningProjectSection from "../../../components/projects/MachineLearningProjectSection.astro";
 import {
   getAllProjects,
   getFeaturedProjects,
@@ -58,6 +59,8 @@ const all = await getAllProjects(locale);
         {featured.map((p, i) => <ProjectCard project={p} priority={i < 2} />)}
       </div>
     </section>
+
+    <MachineLearningProjectSection locale={locale} />
 
     {others.length > 0 && (
       <section class="container mx-auto max-w-6xl px-4 py-12" aria-labelledby="other-heading">

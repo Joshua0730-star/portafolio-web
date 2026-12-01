@@ -1,7 +1,7 @@
 ---
 title: "Video Summarizer"
 summary: "Aplicación que resume videos de YouTube y los transcribe a alta velocidad, integrada con IA para entregar resúmenes accionables orientados al aprendizaje."
-category: "other"
+category: "machine-learning"
 featured: false
 status: "beta"
 technologies:
