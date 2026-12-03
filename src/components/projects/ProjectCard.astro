@@ -15,6 +15,7 @@ const { data } = project;
 const locale = (Astro.currentLocale ?? DEFAULT_LOCALE) as Locale;
 const t = useTranslations(locale);
 const href = localePath(`/projects/${canonicalSlug(project.slug)}`, locale);
+const demoUrl = data.demoUrl ?? data.liveUrl;
 ---
 
 <article
@@ -81,5 +82,17 @@ const href = localePath(`/projects/${canonicalSlug(project.slug)}`, locale);
         class="transition-transform group-hover:translate-x-1">→</span
       >
     </span>
+    {
+      demoUrl && (
+        <a
+          href={demoUrl}
+          target={demoUrl.startsWith("/") ? undefined : "_blank"}
+          rel={demoUrl.startsWith("/") ? undefined : "noopener noreferrer"}
+          class="relative z-20 inline-flex min-h-11 items-center justify-center rounded-md bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+        >
+          {t("common.demo")} <span aria-hidden="true" class="ml-1">↗</span>
+        </a>
+      )
+    }
   </div>
 </article>

@@ -1,0 +1,38 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Header from "../components/Header.astro";
+import ClothesClassifierDemo from "../components/class-images/ClothesClassifierDemo.astro";
+import "../styles/class-images.css";
+---
+
+<Layout title="MLP para clasificación de imágenes" description="Caso de estudio: llevar una red neuronal densa al límite para clasificar prendas en imágenes.">
+  <Header />
+  <main id="main" class="clothes-page" tabindex="-1">
+    <section class="clothes-hero min-h-dvh">
+      <div class="clothes-container">
+        <p class="clothes-kicker">Deep learning / visual classification</p>
+        <h1>La MLP también puede ver.</h1>
+        <p>Un experimento para entender hasta dónde puede llegar una red neuronal densa cuando recibe imágenes: suficiente para clasificar prendas, pero con límites que hacen evidente por qué existen arquitecturas especializadas.</p>
+        <div class="clothes-hero-meta"><span>Fashion-MNIST</span><span>Red densa</span><span>Inferencia en API</span><span>Proyecto educativo</span></div>
+      </div>
+    </section>
+    <section class="clothes-container clothes-facts" aria-label="Resumen del proyecto">
+      <div class="clothes-fact"><strong>28 × 28</strong><span>Entrada compacta en escala de grises</span></div>
+      <div class="clothes-fact"><strong>10 clases</strong><span>Prendas que el modelo aprendió a distinguir</span></div>
+      <div class="clothes-fact"><strong>1 pregunta</strong><span>¿Cuándo deja de ser suficiente una MLP?</span></div>
+    </section>
+    <section class="clothes-container clothes-story">
+      <div class="clothes-story-grid">
+        <div><p class="clothes-eyebrow">01 / EL EXPERIMENTO</p><h2>Forzar una solución simple para aprender dónde se rompe.</h2></div>
+        <div><p>Las imágenes suelen asociarse con redes convolucionales, pero empezar con una red densa hace visible el problema: cada pixel se convierte en una señal y la red aprende relaciones sin comprender realmente la forma ni la posición.</p><p>El objetivo no es competir con una CNN. Es construir una referencia clara: una MLP puede resolver una clasificación visual acotada, mientras sus limitaciones aparecen cuando cambia la posición, el tamaño o el contexto de la prenda.</p><div class="clothes-pipeline" aria-label="Flujo del proyecto"><div class="clothes-pipeline-step"><b>01</b><div><span>Preparar la entrada</span><small>La imagen se lleva a un formato consistente para el modelo.</small></div></div><div class="clothes-pipeline-step"><b>02</b><div><span>Entrenar con ejemplos</span><small>El sistema ajusta sus parámetros a partir de clases conocidas.</small></div></div><div class="clothes-pipeline-step"><b>03</b><div><span>Inferir una predicción</span><small>El servicio recibe una imagen y devuelve la clase estimada.</small></div></div></div></div>
+      </div>
+    </section>
+    <ClothesClassifierDemo />
+    <section class="clothes-container clothes-story">
+      <div class="clothes-story-grid">
+        <div><p class="clothes-eyebrow">03 / LO QUE APRENDIMOS</p><h2>El resultado también está en conocer el límite.</h2></div>
+        <div><p>El proyecto demuestra que una red densa puede ser una herramienta pedagógica y funcional para una tarea visual controlada. También deja una frontera honesta: si una imagen cambia demasiado de posición o aparece fuera de las clases aprendidas, el modelo no sabe decir “no conozco esto”; debe escoger la opción más cercana.</p><p>Ese comportamiento abre el siguiente paso natural: comparar esta solución con una arquitectura que preserve la estructura espacial de la imagen.</p></div>
+      </div>
+    </section>
+  </main>
+</Layout>

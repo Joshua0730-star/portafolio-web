@@ -17,6 +17,8 @@ export type CreditRiskOutput = {
   request_id?: string;
 };
 
+const CREDIT_SCORING_ENDPOINT = "/api/v1/credit_scoring_mlp/predict"
+
 export async function predictCreditRisk(
   input: CreditRiskInput,
 ): Promise<CreditRiskOutput> {
@@ -27,10 +29,10 @@ export async function predictCreditRisk(
   }
 
   const controller = new AbortController(); // <-- para abortar peticiones en caso de que duren demasiado tiempo
-  const timeout = window.setTimeout(() => controller.abort(), 8_000);
+  const timeout = window.setTimeout(() => controller.abort(), 10_000);
 
   try {
-    const response = await fetch(`${baseUrl}/api/v1/credit_scoring/predict`, {
+    const response = await fetch(`${baseUrl}${CREDIT_SCORING_ENDPOINT}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(input),
@@ -52,3 +54,6 @@ export async function predictCreditRisk(
     window.clearTimeout(timeout);
   }
 }
+
+
+/// TAREAS ⚠️: 1. Darle al usuario el numero exacto que le falta para volver a hacer otra peticion en caso de que excedio el limite

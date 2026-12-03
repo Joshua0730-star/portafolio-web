@@ -13,6 +13,7 @@ const projects = defineCollection({
     status: z.enum(["production", "beta", "private", "self-hosted", "wip"]),
     technologies: z.array(z.string()),
     liveUrl: z.string().url().optional(),
+    demoUrl: z.string().optional(),
     repoUrl: z.string().url().optional(),
     revealCode: z.boolean().default(true),
     coverImage: z.string(),

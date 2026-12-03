@@ -11,7 +11,7 @@ import type { Locale } from "../i18n/config";
 const locale = (Astro.currentLocale ?? DEFAULT_LOCALE) as Locale;
 const t = useTranslations(locale);
 const featured = await getFeaturedProjects(locale, 4);
-const machineLearning = await getMachineLearningProjects(locale, 3);
+const machineLearning = await getMachineLearningProjects(locale, 20);
 ---
 
 <section id="projects" class="py-20 px-4 bg-muted/30">

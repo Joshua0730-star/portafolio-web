@@ -1,0 +1,62 @@
+<section id="try-it" class="clothes-demo-section" aria-labelledby="demo-title">
+  <div class="clothes-container">
+    <div class="clothes-section-heading">
+      <p class="clothes-eyebrow">02 / PRUEBA LA INFERENCIA</p>
+      <h2 id="demo-title">Dibuja una prenda. Mira qué entiende la red.</h2>
+      <p>El lienzo reproduce el flujo del servicio: dibuja, revisa la versión reducida a 28×28 y envíala al modelo cuando estés listo.</p>
+    </div>
+    <ol class="clothes-step-rail" aria-label="Pasos de la demo">
+      <li class="is-active"><b>01</b><span>Dibuja</span></li>
+      <li><b>02</b><span>Reduce a 28×28</span></li>
+      <li><b>03</b><span>Clasifica</span></li>
+    </ol>
+    <div class="clothes-demo-grid">
+      <form id="clothes-form" class="clothes-upload-card">
+        <div class="clothes-canvas-header"><div><label for="clothes-canvas">Dibuja una prenda en el recuadro</label><p>Usa el mouse, el trackpad o tu dedo. Un trazo simple funciona mejor.</p></div><span class="clothes-canvas-size">500 × 500 px</span></div>
+        <div class="clothes-canvas-frame"><canvas id="clothes-canvas" width="500" height="500" aria-label="Lienzo para dibujar una prenda"></canvas><span class="clothes-brush-cursor" aria-hidden="true"></span></div>
+        <div class="clothes-canvas-actions"><button type="button" id="clothes-clear" class="clothes-secondary-button">Limpiar lienzo</button><button id="clothes-submit" class="clothes-primary-button" type="submit" disabled><span>Enviar dibujo</span><span aria-hidden="true">↗</span></button></div>
+      </form>
+      <div class="clothes-result-card" aria-live="polite">
+        <div class="clothes-result-top"><span>MODEL OUTPUT</span><span id="clothes-status" class="clothes-status"><i></i> READY</span></div>
+        <div class="clothes-mini-preview-block"><div class="clothes-mini-preview-head"><span>Así verá la imagen el modelo</span><span>28 × 28</span></div><canvas id="clothes-mini-canvas" width="28" height="28" aria-label="Previsualización de 28 por 28 píxeles"></canvas></div>
+        <div id="clothes-empty" class="clothes-result-empty"><span class="clothes-result-symbol" aria-hidden="true">◌</span><h3>El resultado aparecerá aquí.</h3><p>Dibuja una prenda y envíala para ver la clase predicha.</p></div>
+        <div id="clothes-output" class="clothes-output" hidden><p class="clothes-output-label">CLASE DETECTADA</p><h3 id="clothes-prediction">—</h3><p id="clothes-output-copy">La red devolvió una clase dentro del conjunto conocido.</p></div>
+        <div id="clothes-error" class="clothes-error" role="alert" hidden></div><p class="clothes-disclaimer">La red siempre elige entre las clases que aprendió.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { predictClothingImage } from "../../lib/api/class-images-clothes";
+  const form = document.querySelector<HTMLFormElement>("#clothes-form");
+  const canvas = document.querySelector<HTMLCanvasElement>("#clothes-canvas");
+  const miniCanvas = document.querySelector<HTMLCanvasElement>("#clothes-mini-canvas");
+  const clearButton = document.querySelector<HTMLButtonElement>("#clothes-clear");
+  const submit = document.querySelector<HTMLButtonElement>("#clothes-submit");
+  const empty = document.querySelector<HTMLElement>("#clothes-empty");
+  const output = document.querySelector<HTMLElement>("#clothes-output");
+  const prediction = document.querySelector<HTMLElement>("#clothes-prediction");
+  const outputCopy = document.querySelector<HTMLElement>("#clothes-output-copy");
+  const error = document.querySelector<HTMLElement>("#clothes-error");
+  const status = document.querySelector<HTMLElement>("#clothes-status");
+  const stepItems = [...document.querySelectorAll<HTMLElement>(".clothes-step-rail li")];
+  const context = canvas?.getContext("2d");
+  const miniContext = miniCanvas?.getContext("2d");
+  let isDrawing = false;
+  let hasDrawing = false;
+
+  const paintWhite = (ctx: CanvasRenderingContext2D, width: number, height: number) => { ctx.save(); ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, width, height); ctx.restore(); };
+  const resetResult = () => { if (empty) empty.hidden = false; if (output) output.hidden = true; if (error) error.hidden = true; status?.classList.remove("is-loading", "is-complete", "is-error"); if (status) status.innerHTML = "<i></i> READY"; };
+  const setActiveStep = (step: number) => stepItems.forEach((item, index) => item.classList.toggle("is-active", index === step));
+  const clearCanvas = () => { if (!context || !miniContext || !canvas || !miniCanvas) return; paintWhite(context, canvas.width, canvas.height); paintWhite(miniContext, miniCanvas.width, miniCanvas.height); hasDrawing = false; if (submit) submit.disabled = true; setActiveStep(0); resetResult(); };
+  const getPoint = (event: PointerEvent) => { if (!canvas) return { x: 0, y: 0 }; const rect = canvas.getBoundingClientRect(); return { x: (event.clientX - rect.left) * (canvas.width / rect.width), y: (event.clientY - rect.top) * (canvas.height / rect.height) }; };
+  const beginDrawing = (event: PointerEvent) => { if (!context || !canvas) return; isDrawing = true; canvas.setPointerCapture(event.pointerId); const point = getPoint(event); context.beginPath(); context.moveTo(point.x, point.y); context.lineTo(point.x + 0.01, point.y + 0.01); context.stroke(); hasDrawing = true; if (submit) submit.disabled = false; setActiveStep(1); resetResult(); };
+  const draw = (event: PointerEvent) => { if (!isDrawing || !context) return; const point = getPoint(event); context.lineTo(point.x, point.y); context.stroke(); };
+  const stopDrawing = () => { isDrawing = false; context?.closePath(); };
+  const toModelImage = async () => { if (!canvas || !miniCanvas || !miniContext) throw new Error("El lienzo no está disponible."); paintWhite(miniContext, miniCanvas.width, miniCanvas.height); miniContext.imageSmoothingEnabled = true; miniContext.drawImage(canvas, 0, 0, miniCanvas.width, miniCanvas.height); setActiveStep(2); return new Promise<Blob>((resolve, reject) => { miniCanvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error("No fue posible preparar la imagen.")), "image/png"); }); };
+
+  if (context && canvas) { paintWhite(context, canvas.width, canvas.height); context.strokeStyle = "#17201D"; context.lineWidth = 18; context.lineCap = "round"; context.lineJoin = "round"; canvas.addEventListener("pointerdown", beginDrawing); canvas.addEventListener("pointermove", draw); canvas.addEventListener("pointerup", stopDrawing); canvas.addEventListener("pointercancel", stopDrawing); canvas.addEventListener("pointerleave", stopDrawing); }
+  clearButton?.addEventListener("click", clearCanvas);
+  form?.addEventListener("submit", async (event) => { event.preventDefault(); if (!hasDrawing || !submit || !status || !empty || !output || !error) return; submit.disabled = true; status.classList.add("is-loading"); status.innerHTML = "<i></i> PROCESSING"; empty.hidden = true; output.hidden = true; error.hidden = true; try { const blob = await toModelImage(); const result = await predictClothingImage(new File([blob], "drawing.png", { type: "image/png" })); if (prediction) prediction.textContent = result.class_name; if (outputCopy) outputCopy.textContent = "La red devolvió una clase dentro del conjunto de prendas conocido."; output.hidden = false; status.classList.remove("is-loading"); status.classList.add("is-complete"); status.innerHTML = "<i></i> COMPLETED"; } catch (exception) { error.textContent = exception instanceof Error ? exception.message : "No fue posible procesar el dibujo."; error.hidden = false; status.classList.remove("is-loading"); status.classList.add("is-error"); status.innerHTML = "<i></i> ERROR"; } finally { submit.disabled = false; } });
+</script>
